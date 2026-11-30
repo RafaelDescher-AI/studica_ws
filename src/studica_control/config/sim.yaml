@@ -1,0 +1,137 @@
+# sim.yaml — SÓ DO SIMULADOR. Não existe no robô real.
+#
+# O params.yaml desta pasta tem exatamente o formato da Studica (é o que vai
+# para o robô). Tudo o que só o simulador precisa fica aqui: a arena, a
+# geometria do robô, o modelo dos motores e as imperfeições.
+#
+# O studica_launch.py do PC carrega os dois arquivos. O URDF (pacote
+# studica_sim) também lê os dois, então o modelo no RViz bate com a física.
+#
+# Depois de editar: colcon build, ou passe o caminho direto:
+#   ros2 launch studica_control studica_launch.py sim_file:=$HOME/studica_ws/src/studica_control/config/sim.yaml
+
+control_server:
+  ros__parameters:
+    sim:
+      # ---- Mapa: campo de Mobile Robotics --------------------------------
+      # Medido de uma imagem do campo. O tamanho real não era conhecido:
+      # 2,46 x 2,00 m é uma suposição que mantém a proporção da imagem.
+      # (0,0) = canto de baixo à esquerda no RViz; x para a direita, y para cima.
+      # Em TODAS as listas, escreva os números com ponto (2.0, não 2):
+      # o ROS não aceita lista misturando inteiro e decimal.
+
+      # Arena: paredes de (0,0) até (arena_width, arena_height), em metros.
+      arena_width: 2.46
+      arena_height: 2.0
+
+      # Obstáculos físicos (o robô bate, ultrassônico e Sharp enxergam).
+      # 4 números cada: x_min, y_min, x_max, y_max.
+      # Para tirar todos, apague a linha (lista vazia [] não é aceita).
+      obstacles: [
+        0.766, 0.973, 0.793, 2.0,     # parede de cima (desce da parede do fundo)
+        1.41, 0.0, 1.437, 1.027,      # parede de baixo (sobe da parede da frente)
+        2.249, 1.573, 2.369, 1.638,   # bloco azul
+        2.249, 1.178, 2.369, 1.239,   # bloco vermelho
+        2.249, 0.779, 2.369, 0.841,   # bloco amarelo
+        2.249, 0.385, 2.369, 0.446,   # bloco verde
+        2.158, 0.0, 2.46, 2.0         # plataforma da direita (degrau onde ficam os blocos)
+      ]
+      # Cor de cada obstáculo no RViz, na mesma ordem: r, g, b (0 a 1). Só visual.
+      obstacle_colors: [
+        0.93, 0.93, 0.93,   # parede de cima
+        0.93, 0.93, 0.93,   # parede de baixo
+        0.2, 0.22, 0.55,    # bloco azul
+        0.47, 0.15, 0.15,   # bloco vermelho
+        0.83, 0.62, 0.23,   # bloco amarelo
+        0.27, 0.5, 0.29,    # bloco verde
+        0.72, 0.72, 0.69    # plataforma da direita
+      ]
+      # Altura de cada obstáculo no RViz, em metros, na mesma ordem. Só visual
+      # (o simulador é 2D: o robô bate em qualquer obstáculo, alto ou baixo).
+      # Se faltar, o obstáculo é desenhado com 0.05.
+      obstacle_heights: [
+        0.05, 0.05,               # paredes
+        0.08, 0.08, 0.08, 0.08,   # blocos (mais altos que a plataforma, para aparecerem)
+        0.03                      # plataforma da direita
+      ]
+
+      # Linhas pintadas no chão. Só visual: o robô passa por cima e nenhum
+      # sensor simulado as vê. 4 números cada: x0, y0, x1, y1.
+      floor_lines: [
+        # linha vertical, à direita (antes dos blocos)
+        2.158, 0.0, 2.158, 2.0,
+        # quadrado de cima, à esquerda (o cabo está em floor_rects)
+        0.469, 1.722, 0.387, 1.722,
+        0.349, 1.722, 0.267, 1.722,
+        0.267, 1.722, 0.267, 1.924,
+        0.267, 1.924, 0.469, 1.924,
+        0.469, 1.924, 0.469, 1.722,
+        # quadrado de baixo, no meio
+        0.951, 0.28, 1.033, 0.28,
+        1.071, 0.28, 1.153, 0.28,
+        1.153, 0.28, 1.153, 0.077,
+        1.153, 0.077, 0.951, 0.077,
+        0.951, 0.077, 0.951, 0.28,
+        # quadrado inclinado, embaixo à esquerda
+        0.155, 0.356, 0.226, 0.315,
+        0.259, 0.296, 0.33, 0.255,
+        0.33, 0.255, 0.229, 0.08,
+        0.229, 0.08, 0.054, 0.181,
+        0.054, 0.181, 0.155, 0.356
+      ]
+      # Retângulos pretos preenchidos no chão (só visual).
+      # 5 números cada: x_centro, y_centro, comprimento, largura, ângulo em graus
+      # (ângulo do comprimento: 0 = deitado ao longo de x, 90 = em pé ao longo de y).
+      floor_rects: [
+        0.368, 1.645, 0.155, 0.038, -90.0,   # cabo do quadrado de cima, à esquerda
+        1.052, 0.357, 0.155, 0.038, 90.0,    # cabo do quadrado de baixo, no meio
+        0.281, 0.373, 0.155, 0.038, 60.0     # cabo do quadrado inclinado
+      ]
+      # Círculos pintados no chão (só visual): x, y, raio.
+      floor_circles: [1.792, 0.359, 0.307]   # área de partida
+
+      # Onde o robô começa (e para onde /sim/reset o leva): centro da área de partida.
+      start_x: 1.792
+      start_y: 0.359
+      start_yaw_deg: 90.0     # 0 = frente para +x (direita no RViz); 90 = para cima
+
+      # ---- Geometria: MEÇA NO ROBÔ REAL e corrija estes valores ----------
+      # Roda omni Studica de 100 mm. Os outros valores são estimativas.
+      wheel_radius: 0.05      # m (raio NOMINAL; o real é true_wheel_radius_scale vezes isso)
+      wheel_distance: 0.18    # m, do centro do robô até o ponto de contato de cada roda
+      # Uma roda por motor, na mesma ordem:
+      #   wheel_motors[i]     = qual motor da Titan gira a roda i
+      #   wheel_angles_deg[i] = onde a roda i está em volta do centro
+      #                         (0 = frente, 90 = esquerda, sentido anti-horário)
+      drive_titan: "titan0"
+      wheel_motors: [0, 1, 2]
+      wheel_angles_deg: [60.0, -60.0, 180.0]   # m_0 frente-esquerda, m_1 frente-direita, m_2 trás
+      robot_radius: 0.21      # m, círculo usado para colisão (até a borda externa das rodas)
+
+      # ---- Modelo dos motores ------------------------------------------
+      motor_max_rpm: 120.0           # rpm do eixo com duty 1.0
+      motor_time_constant: 0.15      # s, quão rápido o motor chega na nova velocidade
+      motor_deadband: 0.05           # duty menor que isso não move o motor
+      motor_strength: [1.0, 0.97, 1.02]  # força de cada motor (mesma ordem de wheel_motors)
+      encoder_counts_per_rev: 1464.0 # contagens por volta do eixo
+
+      # ---- Imperfeições ------------------------------------------------
+      true_wheel_radius_scale: 0.99       # roda real 1% menor que a nominal
+      roller_slip: 0.02                   # escorregamento aleatório dos roletes (2%)
+      gyro_bias_deg_per_min: 1.0          # deriva do yaw do IMU
+      ultrasonic_max_incidence_deg: 40.0  # parede muito inclinada = sem eco
+
+      # ---- Saídas do simulador ----------------------------------------
+      # true:  o simulador publica o TF world -> base_link com a posição REAL.
+      # false: o simulador publica só world -> odom (fixo, na posição inicial),
+      #        e a SUA odometria publica odom -> base_link. O modelo URDF passa
+      #        a mostrar onde a sua odometria acha que o robô está, e o círculo
+      #        verde continua mostrando a posição real.
+      publish_tf: true
+      publish_joint_states: true   # giro das rodas no RViz (o robô real não publica isso)
+
+      # Posição de cada sensor no robô: [x frente, y esquerda, yaw em graus].
+      # Precisa ter uma linha para cada nome em ultrasonic.sensors e sharp.sensors do params.yaml.
+      mount:
+        ultrasonic: [0.11, 0.0, 0.0]     # frente, olhando para a frente
+        sharp: [0.0, -0.11, -90.0]       # lado direito, olhando para a direita

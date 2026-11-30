@@ -1,0 +1,305 @@
+<?xml version="1.0"?>
+<!--
+  omni_robot.urdf.xacro — robô Studica de 3 rodas omni (kiwi drive), baseado
+  no robô WorldSkills: base triangular de perfis azuis, torre do elevador
+  atrás, braço com garra na frente.
+
+  As medidas vêm dos MESMOS arquivos que o simulador usa (pacote studica_control):
+    config/params.yaml  nomes dos sensores e frame_id (formato da Studica)
+    config/sim.yaml     rodas, distância das rodas, posição dos sensores
+  Mude lá, não aqui.
+
+  Para ver o URDF gerado:
+    xacro $(ros2 pkg prefix studica_sim)/share/studica_sim/urdf/omni_robot.urdf.xacro
+
+  Frames (REP 103): x = frente, y = esquerda, z = cima, ângulos anti-horários.
+    base_link            centro do robô, no chão
+    wheel_mN_link        roda girada pelo motor N da Titan (eixo x = para fora)
+    <sensor>_link        um por sensor, com o frame_id do params.yaml
+    imu_link             a VMX (navX)
+    motors_link, deck_link, wheel_mN_hub_link, estop_link   só desenho (cores)
+    camera_link          câmera na ponta do braço
+  O elevador e o braço estão fixos (juntas "fixed"). Para mexê-los no RViz,
+  troque para prismatic/revolute e publique os ângulos em /joint_states.
+-->
+<robot name="studica_omni" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="params_file" default="$(find studica_control)/config/params.yaml"/>
+  <xacro:arg name="sim_file" default="$(find studica_control)/config/sim.yaml"/>
+  <xacro:property name="ros" value="${xacro.load_yaml('$(arg params_file)')['control_server']['ros__parameters']}"/>
+  <xacro:property name="sim" value="${xacro.load_yaml('$(arg sim_file)')['control_server']['ros__parameters']['sim']}"/>
+
+  <xacro:property name="r" value="${sim['wheel_radius']}"/>
+  <xacro:property name="L" value="${sim['wheel_distance']}"/>
+  <xacro:property name="wheel_width" value="0.04"/>
+  <xacro:property name="channel" value="0.048"/>          <!-- perfil Studica 48 mm -->
+  <xacro:property name="motor_r" value="${L - 0.05}"/>     <!-- motores ficam por dentro das rodas -->
+  <xacro:property name="deck_z" value="${r + 0.03}"/>      <!-- topo dos perfis da base -->
+  <xacro:property name="sensor_z" value="${r + 0.04}"/>
+
+  <!-- O RViz2 (Humble) pinta cada link com UMA cor só (a da primeira peça).
+       Por isso peças de outra cor ficam em links próprios, presos com juntas fixed. -->
+  <material name="studica_blue"><color rgba="0.08 0.32 0.85 1"/></material>
+  <material name="roller_yellow"><color rgba="0.95 0.78 0.10 1"/></material>
+  <material name="dark_grey"><color rgba="0.22 0.22 0.24 1"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="red"><color rgba="0.85 0.1 0.1 1"/></material>
+
+  <!-- ===================== base_link: chassi triangular ===================== -->
+
+  <!-- perfil azul ligando o motor da roda i ao motor da roda j -->
+  <xacro:macro name="beam" params="i j">
+    <xacro:property name="ai" value="${radians(sim['wheel_angles_deg'][i])}"/>
+    <xacro:property name="aj" value="${radians(sim['wheel_angles_deg'][j])}"/>
+    <xacro:property name="x1" value="${motor_r * cos(ai)}"/>
+    <xacro:property name="y1" value="${motor_r * sin(ai)}"/>
+    <xacro:property name="x2" value="${motor_r * cos(aj)}"/>
+    <xacro:property name="y2" value="${motor_r * sin(aj)}"/>
+    <visual>
+      <origin xyz="${(x1 + x2) / 2} ${(y1 + y2) / 2} ${deck_z - channel / 2}"
+              rpy="0 0 ${atan2(y2 - y1, x2 - x1)}"/>
+      <geometry><box size="${sqrt((x2 - x1)**2 + (y2 - y1)**2) + channel} ${channel} ${channel}"/></geometry>
+      <material name="studica_blue"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- motor (preto) apontando para a roda i -->
+  <xacro:macro name="motor" params="i">
+    <xacro:property name="a" value="${radians(sim['wheel_angles_deg'][i])}"/>
+    <visual>
+      <origin xyz="${(L - 0.055) * cos(a)} ${(L - 0.055) * sin(a)} ${r}" rpy="0 ${pi / 2} ${a}"/>
+      <geometry><cylinder radius="0.018" length="0.07"/></geometry>
+      <material name="black"/>
+    </visual>
+  </xacro:macro>
+
+  <link name="base_link">
+    <xacro:beam i="0" j="1"/>
+    <xacro:beam i="1" j="2"/>
+    <xacro:beam i="2" j="0"/>
+
+  </link>
+
+  <link name="motors_link">  <!-- os 3 motores, em preto -->
+    <xacro:motor i="0"/>
+    <xacro:motor i="1"/>
+    <xacro:motor i="2"/>
+  </link>
+  <joint name="motors_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="motors_link"/>
+  </joint>
+
+  <link name="deck_link">  <!-- placa central e bateria -->
+    <visual>
+      <origin xyz="0 0 0.003"/>
+      <geometry><cylinder radius="${motor_r * 0.55}" length="0.006"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.021"/>
+      <geometry><box size="0.07 0.05 0.03"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+  </link>
+  <joint name="deck_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="deck_link"/>
+    <origin xyz="0 0 ${deck_z}"/>
+  </joint>
+
+  <!-- ============================ rodas omni ============================ -->
+
+  <!-- anel de roletes em volta da roda (desenho apenas) -->
+  <xacro:macro name="roller_ring" params="k n x phase">
+    <xacro:if value="${k &lt; n}">
+      <xacro:property name="phi" value="${phase + 2 * pi * k / n}"/>
+      <visual>
+        <origin xyz="${x} ${(r - 0.011) * cos(phi)} ${(r - 0.011) * sin(phi)}" rpy="${phi} 0 0"/>
+        <geometry><cylinder radius="0.011" length="0.026"/></geometry>
+        <material name="roller_yellow"/>
+      </visual>
+      <xacro:roller_ring k="${k + 1}" n="${n}" x="${x}" phase="${phase}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- roda i: fica em wheel_angles_deg[i], girada pelo motor wheel_motors[i].
+       O eixo x do link aponta para fora do robô. A junta usa o eixo -x, assim
+       ângulo positivo da junta = giro positivo do motor (o mesmo sentido do encoder
+       com invert_encoder: false). -->
+  <xacro:macro name="omni_wheel" params="i">
+    <xacro:property name="a" value="${radians(sim['wheel_angles_deg'][i])}"/>
+    <xacro:property name="m" value="${sim['wheel_motors'][i]}"/>
+    <link name="wheel_m${m}_link">
+      <xacro:roller_ring k="0" n="8" x="${-wheel_width / 4}" phase="0"/>
+      <xacro:roller_ring k="0" n="8" x="${wheel_width / 4}" phase="${pi / 8}"/>
+    </link>
+    <joint name="wheel_m${m}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="wheel_m${m}_link"/>
+      <origin xyz="${L * cos(a)} ${L * sin(a)} ${r}" rpy="0 0 ${a}"/>
+      <axis xyz="-1 0 0"/>
+    </joint>
+    <link name="wheel_m${m}_hub_link">
+      <visual>
+        <origin rpy="0 ${pi / 2} 0"/>
+        <geometry><cylinder radius="${r - 0.02}" length="${wheel_width}"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+    </link>
+    <joint name="wheel_m${m}_hub_joint" type="fixed">
+      <parent link="wheel_m${m}_link"/>
+      <child link="wheel_m${m}_hub_link"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:omni_wheel i="0"/>
+  <xacro:omni_wheel i="1"/>
+  <xacro:omni_wheel i="2"/>
+
+  <!-- ================== VMX (IMU) ================== -->
+  <link name="${ros['imu']['frame_id']}">
+    <visual>
+      <origin xyz="0 0 0.015"/>
+      <geometry><box size="0.10 0.07 0.03"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="${ros['imu']['frame_id']}"/>
+    <origin xyz="0.0 0 ${deck_z + 0.036}"/>
+  </joint>
+
+  <!-- ================== torre do elevador, braço e garra ================== -->
+  <link name="tower_link">
+    <visual>  <!-- dois perfis verticais -->
+      <origin xyz="0 0.03 0.28"/>
+      <geometry><box size="${channel} ${channel} 0.56"/></geometry>
+      <material name="studica_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.03 0.28"/>
+      <geometry><box size="${channel} ${channel} 0.56"/></geometry>
+      <material name="studica_blue"/>
+    </visual>
+  </link>
+  <joint name="tower_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="tower_link"/>
+    <origin xyz="${-0.6 * motor_r} 0 ${deck_z}"/>
+  </joint>
+
+  <link name="estop_link">  <!-- botão de emergência no topo da torre -->
+    <visual>
+      <geometry><cylinder radius="0.015" length="0.03"/></geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+  <joint name="estop_joint" type="fixed">
+    <parent link="tower_link"/>
+    <child link="estop_link"/>
+    <origin xyz="0 0 0.575"/>
+  </joint>
+
+  <link name="lift_link">  <!-- carro do elevador + braço horizontal -->
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry><box size="0.03 0.10 0.08"/></geometry>
+      <material name="studica_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0.17 0 0.02"/>
+      <geometry><box size="0.24 0.03 0.03"/></geometry>
+      <material name="studica_blue"/>
+    </visual>
+  </link>
+  <joint name="lift_joint" type="fixed">
+    <parent link="tower_link"/>
+    <child link="lift_link"/>
+    <origin xyz="0 0 0.38"/>
+  </joint>
+
+  <link name="gripper_link">
+    <visual>
+      <origin xyz="0 0.025 -0.05"/>
+      <geometry><box size="0.03 0.012 0.10"/></geometry>
+      <material name="black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.025 -0.05"/>
+      <geometry><box size="0.03 0.012 0.10"/></geometry>
+      <material name="black"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.04 0.07 0.02"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="gripper_joint" type="fixed">
+    <parent link="lift_link"/>
+    <child link="gripper_link"/>
+    <origin xyz="0.29 0 0.01"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.025 0.06 0.025"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="lift_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.26 0 0.05"/>
+  </joint>
+
+  <!-- ================== sensores de distância ================== -->
+  <!-- Um link por nome em ultrasonic.sensors / sharp.sensors, na posição sim.mount.<nome>. -->
+  <xacro:macro name="range_sensors" params="group k">
+    <xacro:property name="names" value="${ros[group]['sensors'] if ros[group]['enabled'] else []}"/>
+    <xacro:if value="${k &lt; len(names)}">
+      <xacro:property name="n" value="${names[k]}"/>
+      <xacro:property name="mnt" value="${sim['mount'].get(n, [0.0, 0.0, 0.0])}"/>
+      <xacro:property name="frame" value="${ros[group].get(n, dict()).get('frame_id', n + '_link')}"/>
+      <link name="${frame}">
+        <xacro:if value="${group == 'ultrasonic'}">
+          <visual>
+            <origin xyz="-0.01 0 0"/>
+            <geometry><box size="0.02 0.045 0.02"/></geometry>
+            <material name="studica_blue"/>
+          </visual>
+          <visual>
+            <origin xyz="0.002 0.012 0" rpy="0 ${pi / 2} 0"/>
+            <geometry><cylinder radius="0.008" length="0.006"/></geometry>
+            <material name="studica_blue"/>
+          </visual>
+          <visual>
+            <origin xyz="0.002 -0.012 0" rpy="0 ${pi / 2} 0"/>
+            <geometry><cylinder radius="0.008" length="0.006"/></geometry>
+            <material name="studica_blue"/>
+          </visual>
+        </xacro:if>
+        <xacro:if value="${group == 'sharp'}">
+          <visual>
+            <origin xyz="-0.007 0 0"/>
+            <geometry><box size="0.014 0.04 0.013"/></geometry>
+            <material name="black"/>
+          </visual>
+        </xacro:if>
+      </link>
+      <joint name="${frame}_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="${frame}"/>
+        <origin xyz="${mnt[0]} ${mnt[1]} ${sensor_z}" rpy="0 0 ${radians(mnt[2])}"/>
+      </joint>
+      <xacro:range_sensors group="${group}" k="${k + 1}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:range_sensors group="ultrasonic" k="0"/>
+  <xacro:range_sensors group="sharp" k="0"/>
+
+</robot>
