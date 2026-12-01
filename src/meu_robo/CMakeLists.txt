@@ -36,6 +36,10 @@ add_executable(os_dois_ne src/os_dois_ne.cpp)
 ament_target_dependencies(os_dois_ne rclcpp std_msgs)
 install(TARGETS os_dois_ne DESTINATION lib/${PROJECT_NAME})
 
+add_executable(tres_motores src/tres_motores.cpp)
+ament_target_dependencies(tres_motores rclcpp std_msgs)
+install(TARGETS tres_motores DESTINATION lib/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
