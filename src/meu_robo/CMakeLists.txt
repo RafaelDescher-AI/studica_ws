@@ -32,6 +32,10 @@ add_executable(ler_encoder src/ler_encoder.cpp)
 ament_target_dependencies(ler_encoder rclcpp std_msgs)
 install(TARGETS ler_encoder DESTINATION lib/${PROJECT_NAME})
 
+add_executable(os_dois_ne src/os_dois_ne.cpp)
+ament_target_dependencies(os_dois_ne rclcpp std_msgs)
+install(TARGETS os_dois_ne DESTINATION lib/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights

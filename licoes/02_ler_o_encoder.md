@@ -202,7 +202,7 @@ ou 6 × 1464 ≈ **8800 ticks**. É o que o encoder mediu.
   (acrescente `   metros: %.2f` no texto e `metros` no fim da lista).
 - **Mostrar menos linhas:** 20 linhas por segundo é muito para ler. Crie um contador
   (`int contador = 0;` lá em cima, junto do `rpm`) e só escreva quando `contador % 10 == 0`.
-  Assim aparecem 2 linhas por segundo.
+  Assim aparecem 2 linhas por segundo. 
 - **Os três motores de uma vez:** crie uma assinatura e um callback para cada `/titan0/m_N/encoder`.
   Depois, rode `ros2 topic pub -r 10 /titan0/m_0/cmd std_msgs/msg/Float64 "{data: 0.3}"`
   e veja quais rodas contam ticks. (Resposta do teste: só a `m_0`. As outras rodas ficam em 0,
