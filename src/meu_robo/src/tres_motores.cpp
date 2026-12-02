@@ -46,10 +46,10 @@ int main(int argc, char **argv) {
     }
 
     RCLCPP_INFO(no->get_logger(), "Girando para a esquerda");
-    mover(-0.5, 0.5, 0.0, 2.0);
+    mover(0, 0, 0.5, 4.0);
 
     RCLCPP_INFO(no->get_logger(), "Girando para a direita");
-    mover(0.5, -0.5, 0.0, 2.0);
+    mover(0.0, 0, -1, 2.00);
 
     RCLCPP_INFO(no->get_logger(), "Parado");
     parar();
