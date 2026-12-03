@@ -63,12 +63,12 @@ int main(int argc, char **argv) {
 
     RCLCPP_INFO(no->get_logger(), "Girando para a esquerda");
     while (rclcpp::ok() && ticks0 < ticks_total){
-    mover(0.1, 0.1, 0.1, 0.1);
+    mover(0.6, 0.6, 0.6, 0.1);
     rclcpp::spin_some(no);
     }
     RCLCPP_INFO(no->get_logger(), "Girando para a direita");
     while (rclcpp::ok() && ticks0 > ticks_total - 5270){
-    mover(-0.1, -0.1, -0.1, 0.1);
+    mover(-0.6, -0.6 , -0.6, 0.1);
     rclcpp::spin_some(no);
     }
     RCLCPP_INFO(no->get_logger(), "Parado");

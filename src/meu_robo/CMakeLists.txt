@@ -44,6 +44,15 @@ add_executable(os_tres_ne src/os_tres_ne.cpp)
 ament_target_dependencies(os_tres_ne rclcpp std_msgs)
 install(TARGETS os_tres_ne DESTINATION lib/${PROJECT_NAME})
 
+add_executable(cinematica src/cinematica.cpp)
+ament_target_dependencies(cinematica rclcpp std_msgs)
+install(TARGETS cinematica DESTINATION lib/${PROJECT_NAME})
+
+add_executable(1cinematica_experiments src/1cinematica_experiments.cpp)
+ament_target_dependencies(1cinematica_experiments rclcpp std_msgs)
+install(TARGETS 1cinematica_experiments DESTINATION lib/${PROJECT_NAME})
+
+
 
 
 if(BUILD_TESTING)
