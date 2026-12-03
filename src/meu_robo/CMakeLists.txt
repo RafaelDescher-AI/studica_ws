@@ -52,11 +52,16 @@ add_executable(1cinematica_experiments src/1cinematica_experiments.cpp)
 ament_target_dependencies(1cinematica_experiments rclcpp std_msgs)
 install(TARGETS 1cinematica_experiments DESTINATION lib/${PROJECT_NAME})
 
+add_executable(receber_cmd_vel src/receber_cmd_vel.cpp)
+ament_target_dependencies(receber_cmd_vel rclcpp std_msgs geometry_msgs)
+install(TARGETS receber_cmd_vel DESTINATION lib/${PROJECT_NAME})
+
 
 
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
+  find_package(geometry_msgs REQUIRED)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
