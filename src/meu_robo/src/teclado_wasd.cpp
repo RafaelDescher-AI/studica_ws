@@ -10,13 +10,14 @@ const double GIRO = 0.5;        // rad/s, teclas de girar
 
 // Igual o gamepad1 da FTC: cada tecla é true enquanto está apertada
 struct Teclado {
-    bool w, a, s, d, q, e, espaco, r;  // NOVO: r
+    bool w, a, s, d, q, e, espaco, r, lshift, f;  // NOVO: r
 };
 
 Teclado teclado1;
 
 double heading = 0;       // NOVO: para onde o robô aponta, segundo a IMU (rad)
-double heading_zero = 0;  // NOVO: o heading que conta como "frente da arena"
+double heading_zero = 0;
+double v = VELOCIDADE;  // NOVO: o heading que conta como "frente da arena"
 
 // Lê o teclado e preenche o teclado1. Chame uma vez em cada volta do while
 void atualizar_teclado() {
@@ -27,8 +28,10 @@ void atualizar_teclado() {
     teclado1.d = t[SDL_SCANCODE_D];
     teclado1.q = t[SDL_SCANCODE_Q];
     teclado1.e = t[SDL_SCANCODE_E];
+    teclado1.f = t[SDL_SCANCODE_F];
     teclado1.espaco = t[SDL_SCANCODE_SPACE];
     teclado1.r = t[SDL_SCANCODE_R];  // NOVO
+    teclado1.lshift = t[SDL_SCANCODE_LSHIFT];
 }
 
 // NOVO: roda toda vez que chega mensagem no /imu
@@ -50,23 +53,35 @@ int main(int argc, char ** argv) {
     printf("Para sair: feche a janela ou Ctrl+C aqui\n");
 
     bool rodando = true;
+    bool f_antes = false;
+    bool devagar = false; 
     while (rodando) {
         SDL_Event evento;
         while (SDL_PollEvent(&evento)) {
             if (evento.type == SDL_QUIT) rodando = false;
         }
-
         rclcpp::spin_some(no);  // NOVO: deixa o chegou_imu rodar, se chegou mensagem
         atualizar_teclado();
+
+
+               // toque no F: troca entre normal e devagar
+        if (teclado1.f && !f_antes) {
+            devagar = !devagar;
+        }
+
+        // a cada volta: escolhe a velocidade pelo modo
+        if (devagar) v = VELOCIDADE / 2;
+        else v = VELOCIDADE;
 
         if (teclado1.r) heading_zero = heading;  // NOVO: para onde aponta agora vira a frente
 
         // NOVO: 1. para onde ir, NA ARENA
         double frente = 0, esquerda = 0;
-        if (teclado1.w) frente += VELOCIDADE;
-        if (teclado1.s) frente -= VELOCIDADE;
-        if (teclado1.a) esquerda += VELOCIDADE;
-        if (teclado1.d) esquerda -= VELOCIDADE;
+        if (teclado1.lshift) v = 2 * VELOCIDADE;
+        if (teclado1.w) frente += v;
+        if (teclado1.s) frente -= v;
+        if (teclado1.a) esquerda += v;
+        if (teclado1.d) esquerda -= v;
 
         // NOVO: 2. gira essa direção para o ponto de vista do robô
         double h = heading - heading_zero;  // quanto o robô girou desde a "frente"
@@ -80,6 +95,7 @@ int main(int argc, char ** argv) {
 
         pub->publish(cmd);
         SDL_Delay(20);
+        f_antes = teclado1.f;
     }
 
     pub->publish(geometry_msgs::msg::Twist());
