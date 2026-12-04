@@ -53,8 +53,9 @@ int main(int argc, char ** argv) {
     printf("Para sair: feche a janela ou Ctrl+C aqui\n");
 
     bool rodando = true;
+    bool arena = true;
     bool f_antes = false;
-    bool devagar = false; 
+
     while (rodando) {
         SDL_Event evento;
         while (SDL_PollEvent(&evento)) {
@@ -66,18 +67,17 @@ int main(int argc, char ** argv) {
 
                // toque no F: troca entre normal e devagar
         if (teclado1.f && !f_antes) {
-            devagar = !devagar;
+            arena = !arena;
+            printf("Modo: %s\n", arena ? "arena" : "robo");
         }
-
-        // a cada volta: escolhe a velocidade pelo modo
-        if (devagar) v = VELOCIDADE / 2;
-        else v = VELOCIDADE;
-
         if (teclado1.r) heading_zero = heading;  // NOVO: para onde aponta agora vira a frente
+       
+
 
         // NOVO: 1. para onde ir, NA ARENA
         double frente = 0, esquerda = 0;
         if (teclado1.lshift) v = 2 * VELOCIDADE;
+        else v = VELOCIDADE;
         if (teclado1.w) frente += v;
         if (teclado1.s) frente -= v;
         if (teclado1.a) esquerda += v;
@@ -85,6 +85,7 @@ int main(int argc, char ** argv) {
 
         // NOVO: 2. gira essa direção para o ponto de vista do robô
         double h = heading - heading_zero;  // quanto o robô girou desde a "frente"
+        if( arena == false){h = 0;}
         geometry_msgs::msg::Twist cmd;
         cmd.linear.x = frente * std::cos(h) + esquerda * std::sin(h);
         cmd.linear.y = -frente * std::sin(h) + esquerda * std::cos(h);
@@ -95,7 +96,7 @@ int main(int argc, char ** argv) {
 
         pub->publish(cmd);
         SDL_Delay(20);
-        f_antes = teclado1.f;
+        f_antes = teclado1.f; 
     }
 
     pub->publish(geometry_msgs::msg::Twist());
