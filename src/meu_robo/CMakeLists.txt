@@ -56,12 +56,18 @@ add_executable(receber_cmd_vel src/receber_cmd_vel.cpp)
 ament_target_dependencies(receber_cmd_vel rclcpp std_msgs geometry_msgs)
 install(TARGETS receber_cmd_vel DESTINATION lib/${PROJECT_NAME})
 
+add_executable(teclado_wasd src/teclado_wasd.cpp)
+ament_target_dependencies(teclado_wasd rclcpp geometry_msgs sensor_msgs)
+target_link_libraries(teclado_wasd SDL2::SDL2)
+install(TARGETS teclado_wasd DESTINATION lib/${PROJECT_NAME})
+
 
 
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   find_package(geometry_msgs REQUIRED)
+  find_package(SDL2 REQUIRED)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
@@ -70,6 +76,7 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+  
 endif()
 
 ament_package()
