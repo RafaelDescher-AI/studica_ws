@@ -11,6 +11,10 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(studica_control REQUIRED)
+find_package(SDL2 REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+
 
 add_executable(rodar_motor src/rodar_motor.cpp)
 target_include_directories(rodar_motor PUBLIC
@@ -61,13 +65,17 @@ ament_target_dependencies(teclado_wasd rclcpp geometry_msgs sensor_msgs)
 target_link_libraries(teclado_wasd SDL2::SDL2)
 install(TARGETS teclado_wasd DESTINATION lib/${PROJECT_NAME})
 
+add_executable(odometria src/odometria.cpp)
+ament_target_dependencies(odometria rclcpp std_msgs nav_msgs sensor_msgs)
+install(TARGETS odometria DESTINATION lib/${PROJECT_NAME})
 
-
+add_executable(andar_1m src/andar_1m.cpp)
+ament_target_dependencies(andar_1m rclcpp geometry_msgs nav_msgs)
+install(TARGETS andar_1m DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
-  find_package(geometry_msgs REQUIRED)
-  find_package(SDL2 REQUIRED)
+
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
