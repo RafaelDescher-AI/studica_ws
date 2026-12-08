@@ -73,6 +73,9 @@ add_executable(andar_1m src/andar_1m.cpp)
 ament_target_dependencies(andar_1m rclcpp geometry_msgs nav_msgs)
 install(TARGETS andar_1m DESTINATION lib/${PROJECT_NAME})
 
+
+install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
 

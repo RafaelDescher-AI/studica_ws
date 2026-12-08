@@ -16,6 +16,9 @@
   <depend>studica_control</depend>
     <depend>geometry_msgs</depend>
       <depend>libsdl2-dev</depend>
+      <exec_depend>launch_ros</exec_depend>
+    <exec_depend>studica_sim</exec_depend>
+      
       
 
   <test_depend>ament_lint_auto</test_depend>
