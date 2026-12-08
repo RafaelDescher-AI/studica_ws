@@ -6,9 +6,10 @@
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/float64.hpp"
 
-const double L = 0.18;
-const double RAIO_RODA = 0.05;
-const double TICKS_POR_VOLTA = 1464.0;
+// NOVO: os valores chegam do robo.yaml, lá no main
+double L;
+double RAIO_RODA;
+double TICKS_POR_VOLTA;
 
 double x = 1.792, y = 0.359, theta = M_PI / 2.0;
 
@@ -26,6 +27,12 @@ void chegou_m2(const std_msgs::msg::Float64 & msg) { ticks[2] = msg.data; chegou
 int main(int argc, char ** argv) {
     rclcpp::init(argc, argv);
     no = rclcpp::Node::make_shared("odometria");
+
+    // NOVO: pegar as medidas que vieram do robo.yaml
+    L = no->declare_parameter<double>("distancia_roda");
+    RAIO_RODA = no->declare_parameter<double>("raio_roda");
+    TICKS_POR_VOLTA = no->declare_parameter<double>("ticks_por_volta");
+    // ... daqui para baixo, igual ao que já estava
 
     auto sub0 = no->create_subscription<std_msgs::msg::Float64>("/titan0/m_0/encoder", 10, chegou_m0);
     auto sub1 = no->create_subscription<std_msgs::msg::Float64>("/titan0/m_1/encoder", 10, chegou_m1);
