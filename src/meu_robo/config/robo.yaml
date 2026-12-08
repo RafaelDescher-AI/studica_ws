@@ -3,7 +3,7 @@
 
 /**:
   ros__parameters:
-    raio_roda: 0.0495          # m (sim.yaml: wheel_radius)
+    raio_roda: 0.05         # m (sim.yaml: wheel_radius)
     distancia_roda: 0.18     # m, o L (sim.yaml: wheel_distance)
     rpm_max: 120.0           # rpm com duty 1.0 (sim.yaml: motor_max_rpm)
     ticks_por_volta: 1464.0  # (sim.yaml: encoder_counts_per_rev)
