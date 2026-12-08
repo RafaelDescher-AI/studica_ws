@@ -17,9 +17,10 @@ def generate_launch_description():
     # O robo.yaml (a cópia que o colcon build pôs no install/)
     medidas = os.path.join(meu_robo, 'config', 'robo.yaml')
 
-    # O simulador: igual a rodar "ros2 launch studica_sim sim.launch.py"
+    # O simulador, SEM publicar a posição real na TF: quem publica é a minha odometria
     simulador = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(studica_sim, 'launch', 'sim.launch.py'))
+        PythonLaunchDescriptionSource(os.path.join(studica_sim, 'launch', 'sim.launch.py')),
+        launch_arguments={'truth_tf': 'false'}.items(),
     )
 
     # Os meus programas: igual a "ros2 run meu_robo ..."

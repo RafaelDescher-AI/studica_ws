@@ -14,6 +14,7 @@ find_package(studica_control REQUIRED)
 find_package(SDL2 REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 
 add_executable(rodar_motor src/rodar_motor.cpp)
@@ -66,7 +67,7 @@ target_link_libraries(teclado_wasd SDL2::SDL2)
 install(TARGETS teclado_wasd DESTINATION lib/${PROJECT_NAME})
 
 add_executable(odometria src/odometria.cpp)
-ament_target_dependencies(odometria rclcpp std_msgs nav_msgs sensor_msgs)
+ament_target_dependencies(odometria rclcpp std_msgs nav_msgs geometry_msgs tf2_ros)
 install(TARGETS odometria DESTINATION lib/${PROJECT_NAME})
 
 add_executable(andar_1m src/andar_1m.cpp)
