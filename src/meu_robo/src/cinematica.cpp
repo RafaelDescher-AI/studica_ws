@@ -58,7 +58,13 @@ void andar(double vx, double vy, double w, double segundos) {
     if (maior > 1.0) {
         RCLCPP_WARN(no->get_logger(), "Rápido demais: reduzindo os três motores");
         for (int i = 0; i < 3; i++) duty[i] = duty[i] / maior;
+    }   
+    // soma a zona morta: o motor perde 0,05, então mandamos 0,05 a mais
+    for (int i = 0; i < 3; i++) {
+        if (std::fabs(duty[i]) > 0.001) {
+            duty[i] = std::copysign(0.05 + 0.95 * std::fabs(duty[i]), duty[i]);
     }
+}
 
     RCLCPP_INFO(no->get_logger(), "duty: m_0 = %.2f  m_1 = %.2f  m_2 = %.2f", duty[0], duty[1], duty[2]);
     mover(duty[0], duty[1], duty[2], segundos);

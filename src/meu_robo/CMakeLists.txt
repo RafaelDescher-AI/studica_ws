@@ -15,7 +15,8 @@ find_package(SDL2 REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
-
+find_package(rclcpp_action REQUIRED)
+find_package(nav2_msgs REQUIRED)
 
 add_executable(rodar_motor src/rodar_motor.cpp)
 target_include_directories(rodar_motor PUBLIC
@@ -73,6 +74,10 @@ install(TARGETS odometria DESTINATION lib/${PROJECT_NAME})
 add_executable(andar_1m src/andar_1m.cpp)
 ament_target_dependencies(andar_1m rclcpp geometry_msgs nav_msgs)
 install(TARGETS andar_1m DESTINATION lib/${PROJECT_NAME})
+
+add_executable(passeio_nav2 src/passeio_nav2.cpp)
+ament_target_dependencies(passeio_nav2 rclcpp rclcpp_action nav2_msgs geometry_msgs)
+install(TARGETS passeio_nav2 DESTINATION lib/${PROJECT_NAME})
 
 
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})

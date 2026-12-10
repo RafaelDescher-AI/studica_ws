@@ -14,12 +14,17 @@
   <depend>std_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>studica_control</depend>
-    <depend>geometry_msgs</depend>
-      <depend>libsdl2-dev</depend>
-      <exec_depend>launch_ros</exec_depend>
-    <exec_depend>studica_sim</exec_depend>
-     <depend>tf2_ros</depend>
+  <depend>geometry_msgs</depend>
+  <depend>libsdl2-dev</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>studica_sim</exec_depend>
+  <depend>tf2_ros</depend> 
+  <exec_depend>nav2_bringup</exec_depend>
+  <depend>rclcpp_action</depend>
+  <depend>nav2_msgs</depend>
+
       
+
       
 
   <test_depend>ament_lint_auto</test_depend>
